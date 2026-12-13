@@ -257,6 +257,15 @@ static void test(void) {
     assert(params.model.path == "model_file.gguf");
 
     {
+        // value does not fit in 32 bits
+        common_params kv_params;
+        argv = {"binary_name", "-m", "model_file.gguf", "--override-kv", "test.big=int:5000000000"};
+        assert(true == common_params_parse(argv.size(), list_str_to_char(argv).data(), kv_params, LLAMA_EXAMPLE_COMMON));
+        assert(kv_params.kv_overrides.front().tag == LLAMA_KV_OVERRIDE_TYPE_INT);
+        assert(kv_params.kv_overrides.front().val_i64 == 5000000000LL);
+    }
+
+    {
         auto parse_shards = [&list_str_to_char](std::vector<std::string> args) {
             common_params shard_params;
             args.insert(args.begin(), {"binary_name", "-m", "model_file.gguf"});

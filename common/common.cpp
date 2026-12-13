@@ -685,7 +685,7 @@ bool string_parse_kv_override(const char * data, std::vector<llama_model_kv_over
     if (strncmp(sep, "int:", 4) == 0) {
         sep += 4;
         kvo.tag = LLAMA_KV_OVERRIDE_TYPE_INT;
-        kvo.val_i64 = std::atol(sep);
+        kvo.val_i64 = std::strtoll(sep, nullptr, 10);
     } else if (strncmp(sep, "float:", 6) == 0) {
         sep += 6;
         kvo.tag = LLAMA_KV_OVERRIDE_TYPE_FLOAT;
