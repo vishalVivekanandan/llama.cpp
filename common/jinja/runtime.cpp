@@ -282,9 +282,8 @@ static value exec_binary_op(context & ctx, const token & op, value left_val, val
         }
     }
 
-    // String concatenation with ~ and +
-    if ((is_val<value_string>(left_val) || is_val<value_string>(right_val)) &&
-            (op.value == "~" || op.value == "+")) {
+    // String concatenation: ~ always converts both sides, + needs one string
+    if (op.value == "~" || (op.value == "+" && (is_val<value_string>(left_val) || is_val<value_string>(right_val)))) {
         JJ_DEBUG("String concatenation with %s operator", op.value.c_str());
         auto output = left_val->as_string().append(right_val->as_string());
         auto res = mk_val<value_string>();

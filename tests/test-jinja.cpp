@@ -823,6 +823,12 @@ static void test_expressions(testing & t) {
         "hello world"
     );
 
+    test_template(t, "concat ~ without strings",
+        "{{ 1 ~ 2 }} {{ 1.5 ~ 2 }} {{ true ~ 1 }}",
+        json::object(),
+        "12 1.52 True1"
+    );
+
     test_template(t, "string repetition",
         "{{ 'ab' * 3 }}",
         json::object(),
