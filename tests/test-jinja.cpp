@@ -989,6 +989,12 @@ static void test_filters(testing & t) {
         "Hello World"
     );
 
+    test_template(t, "capitalize and title across concatenated strings",
+        "{{ ('ab' ~ s)|capitalize }} {{ (s ~ 'x')|title }}",
+        {{"s", "CD"}},
+        "Abcd Cdx"
+    );
+
     test_template(t, "trim",
         "{{ '  \r\n\thello\t\n\r  '|trim }}",
         json::object(),
