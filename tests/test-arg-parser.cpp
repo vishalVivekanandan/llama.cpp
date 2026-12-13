@@ -182,6 +182,15 @@ static void test(void) {
 
     std::vector<std::string> argv;
 
+    printf("test-arg-parser: test glob_match\n\n");
+
+    // ']' right after '[' or '[!' is a class member
+    assert(glob_match("[]]", "]"));
+    assert(glob_match("[!]]", "a"));
+    assert(!glob_match("[!]]", "]"));
+    assert(glob_match("x[!]]y", "xay"));
+    assert(!glob_match("x[!]]y", "x]y"));
+
     printf("test-arg-parser: test invalid usage\n\n");
 
     // missing value

@@ -786,6 +786,9 @@ static bool glob_match(const char * pattern, const char * str, int depth = 0) {
         }
         if (*pattern == '[') {
             const char * class_end = pattern + 1;
+            if (*class_end == '!') {
+                class_end++;
+            }
             // If first character after '[' is ']' or '-', treat it as literal
             if (*class_end == ']' || *class_end == '-') {
                 class_end++;
