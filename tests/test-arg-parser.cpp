@@ -182,6 +182,15 @@ static void test(void) {
 
     std::vector<std::string> argv;
 
+    printf("test-arg-parser: test string_process_escapes\n\n");
+
+    {
+        // \x needs two hex digits, a sign or a space is not one
+        std::string s = "\\x41\\x-1\\x 5\\x+f";
+        string_process_escapes(s);
+        assert(s == "A\\x-1\\x 5\\x+f");
+    }
+
     printf("test-arg-parser: test invalid usage\n\n");
 
     // missing value

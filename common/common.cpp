@@ -654,7 +654,8 @@ void string_process_escapes(std::string & input) {
                         const char x[3] = { input[input_idx + 1], input[input_idx + 2], 0 };
                         char *err_p = nullptr;
                         const long val = std::strtol(x, &err_p, 16);
-                        if (err_p == x + 2) {
+                        // strtol also accepts a sign and leading spaces
+                        if (err_p == x + 2 && std::isxdigit(static_cast<unsigned char>(x[0]))) {
                             input_idx += 2;
                             input[output_idx++] = char(val);
                             break;
