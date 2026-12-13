@@ -1173,6 +1173,26 @@ static void test_filters(testing & t) {
         "123"
     );
 
+    {
+        // more than 16 items, so std::sort does not fall back to insertion sort
+        json items = json::array();
+        std::string expect;
+        for (int i = 0; i < 40; i += 2) {
+            expect += std::to_string(i) + ",";
+        }
+        for (int i = 1; i < 40; i += 2) {
+            expect += std::to_string(i) + ",";
+        }
+        for (int i = 0; i < 40; i++) {
+            items.push_back({{"k", i % 2}, {"n", i}});
+        }
+        test_template(t, "sort is stable",
+            "{% for x in items|sort(attribute='k') %}{{ x.n }},{% endfor %}",
+            {{"items", items}},
+            expect
+        );
+    }
+
     test_template(t, "sort with numeric attribute",
         "{{ items|sort(attribute=0)|join(attribute=1) }}",
         {{"items", json::array({
@@ -2921,6 +2941,24 @@ static void test_object_methods(testing & t) {
         {{"obj", {{"a", 3}, {"b", 1}, {"c", 2}}}},
         "b=1 c=2 a=3 "
     );
+
+    {
+        json obj = json::object();
+        std::string expect;
+        for (int i = 0; i < 40; i++) {
+            obj[(i < 10 ? "k0" : "k") + std::to_string(i)] = i % 2;
+        }
+        for (int r = 0; r < 2; r++) {
+            for (int i = r; i < 40; i += 2) {
+                expect += (i < 10 ? "k0" : "k") + std::to_string(i) + ",";
+            }
+        }
+        test_template(t, "dictsort by value is stable",
+            "{% for k, v in obj|dictsort(by='value') %}{{ k }},{% endfor %}",
+            {{"obj", obj}},
+            expect
+        );
+    }
 
     test_template(t, "dictsort case sensitive",
         "{% for k, v in obj|dictsort(case_sensitive=true) %}{{ k }}={{ v }} {% endfor %}",
