@@ -1057,12 +1057,20 @@ const func_builtins & value_string_t::get_builtins() const {
         {"float", [](const func_args & args) -> value {
             args.ensure_vals<value_string>();
             value val_default = args.get_kwarg_or_pos("default", 1);
-            std::string str = args.get_pos(0)->as_string().str();
-            try {
-                return mk_val<value_float>(std::stod(str));
-            } catch (...) {
-                return mk_val<value_float>(val_default->is_undefined() ? 0.0 : val_default->as_float());
+            std::string str         = args.get_pos(0)->as_string().strip(true, true).str();
+            // like python float(), the whole string must parse, and hex is not allowed
+            if (str.find_first_of("xX") == std::string::npos) {
+                try {
+                    size_t       pos = 0;
+                    const double res = std::stod(str, &pos);
+                    if (pos == str.size()) {
+                        return mk_val<value_float>(res);
+                    }
+                } catch (...) {
+                    // fall through to the default
+                }
             }
+            return mk_val<value_float>(val_default->is_undefined() ? 0.0 : val_default->as_float());
         }},
         {"string", [](const func_args & args) -> value {
             // no-op

@@ -1586,6 +1586,12 @@ static void test_literals(testing & t) {
         "42"
     );
 
+    test_template(t, "string|float uses the whole string",
+        "{{ '3.5abc'|float }} {{ '1.5 GB'|float(0.5) }} {{ '0x10'|float }} {{ ' 2.5 '|float }} {{ '1e3'|float }}",
+        json::object(),
+        "0.0 0.5 0.0 2.5 1000.0"
+    );
+
     test_template(t, "integer|float",
         "{{ 42 | float }}",
         json::object(),
