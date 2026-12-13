@@ -504,7 +504,10 @@ protected:
     explicit value_array_t(value_kind kind) : value_t(kind) {}
 
     virtual bool equivalent(const value_t & other) const override {
-        return kind == other.kind && is_hashable() && other.is_hashable() && std::equal(val_arr.begin(), val_arr.end(), other.as_array().begin(), other.as_array().end(), value_equivalence());
+        if (this == &other) {
+            return true;
+        }
+        return kind == other.kind && std::equal(val_arr.begin(), val_arr.end(), other.as_array().begin(), other.as_array().end(), value_equivalence());
     }
 };
 using value_array = std::shared_ptr<value_array_t>;
@@ -638,7 +641,20 @@ struct value_object_t : public value_t {
     }
 protected:
     virtual bool equivalent(const value_t & other) const override {
-        return kind == other.kind && is_hashable() && other.is_hashable() && std::equal(val_obj.begin(), val_obj.end(), other.as_ordered_object().begin(), other.as_ordered_object().end(), value_equivalence());
+        if (this == &other) {
+            return true;
+        }
+        if (kind != other.kind || val_obj.size() != other.as_ordered_object().size()) {
+            return false;
+        }
+        // key order does not matter, like python dict
+        for (const auto & [key, val] : other.as_ordered_object()) {
+            const auto found = key_index.find(key);
+            if (found == key_index.end() || !(*val_obj[found->second].second == *val)) {
+                return false;
+            }
+        }
+        return true;
     }
 };
 using value_object = std::shared_ptr<value_object_t>;

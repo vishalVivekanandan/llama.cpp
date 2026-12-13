@@ -264,6 +264,12 @@ static void test_conditionals(testing & t) {
         "equal"
     );
 
+    test_template(t, "nested container comparison",
+        "{{ [[1]] == [[1]] }} {{ {'a': [1]} == {'a': [1]} }} {{ {'a': 1, 'b': 2} == {'b': 2, 'a': 1} }} {{ [[1]] == [[2]] }} {{ {'a': 1} == {'a': 1, 'b': 2} }}",
+        json::object(),
+        "True True True False False"
+    );
+
     test_template(t, "logical and",
         "{% if a and b %}both{% endif %}",
         {{"a", true}, {"b", true}},
