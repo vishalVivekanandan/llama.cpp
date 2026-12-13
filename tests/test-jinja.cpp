@@ -823,6 +823,12 @@ static void test_expressions(testing & t) {
         "hello world"
     );
 
+    test_template(t, "integer arithmetic above 2^53",
+        "{{ 9007199254740993 + 2 }} {{ 9007199254740995 - 2 }} {{ 3002399751580331 * 3 }} {{ 9007199254740993 < 9007199254740995 }} {{ 9007199254740995 > 9007199254740993 }} {{ 9007199254740993 >= 9007199254740995 }} {{ 9007199254740995 <= 9007199254740993 }}",
+        json::object(),
+        "9007199254740995 9007199254740993 9007199254740993 True True False False"
+    );
+
     test_template(t, "string repetition",
         "{{ 'ab' * 3 }}",
         json::object(),

@@ -8,6 +8,7 @@
 #include <vector>
 #include <memory>
 #include <cmath>
+#include <limits>
 
 #define FILENAME "jinja-runtime"
 
@@ -177,6 +178,39 @@ static value exec_binary_op(context & ctx, const token & op, value left_val, val
             }
         }
         throw std::runtime_error("Cannot perform operation on null values");
+    }
+
+    // Integer operations, exact also above 2^53
+    if (is_val<value_int>(left_val) && is_val<value_int>(right_val)) {
+        const int64_t     x     = left_val->as_int();
+        const int64_t     y     = right_val->as_int();
+        constexpr int64_t i_max = std::numeric_limits<int64_t>::max();
+        constexpr int64_t i_min = std::numeric_limits<int64_t>::min();
+        if (op.value == "<") {
+            return mk_val<value_bool>(x < y);
+        }
+        if (op.value == ">") {
+            return mk_val<value_bool>(x > y);
+        }
+        if (op.value == "<=") {
+            return mk_val<value_bool>(x <= y);
+        }
+        if (op.value == ">=") {
+            return mk_val<value_bool>(x >= y);
+        }
+        // on overflow, use the float operations below
+        if (op.value == "+" && !((y > 0 && x > i_max - y) || (y < 0 && x < i_min - y))) {
+            return mk_val<value_int>(x + y);
+        }
+        if (op.value == "-" && !((y < 0 && x > i_max + y) || (y > 0 && x < i_min + y))) {
+            return mk_val<value_int>(x - y);
+        }
+        if (op.value == "*") {
+            const int64_t r = (int64_t) ((uint64_t) x * (uint64_t) y);
+            if (x == 0 || (!(x == -1 && y == i_min) && !(y == -1 && x == i_min) && r / x == y)) {
+                return mk_val<value_int>(r);
+            }
+        }
     }
 
     // Float operations
